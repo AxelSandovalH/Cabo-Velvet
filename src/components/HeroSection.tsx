@@ -1,15 +1,24 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
 import Image from "next/image";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { t } from "@/lib/i18n/translations";
 
 const WHATSAPP_NUMBER = "523141222146";
 
+/** Wordmark color. */
+const HEADLINE_RED = "#E0252B";
+
+/** useLayoutEffect warns during SSR, so fall back to useEffect on the server. */
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export default function HeroSection() {
   const ref = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
   const { lang } = useLanguage();
   const tx = t[lang];
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(tx.hero.waMessage)}`;
@@ -21,6 +30,38 @@ export default function HeroSection() {
 
   const imgScale = useTransform(scrollYProgress, [0, 1], [1.06, 1.14]);
   const opacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
+
+  // GSAP drives the wordmark: letters rise into place, then the rule sweeps out.
+  useIsomorphicLayoutEffect(() => {
+    const el = headlineRef.current;
+    if (!el) return;
+
+    const ctx = gsap.context(() => {
+      const letters = gsap.utils.toArray<HTMLElement>(".hero-letter", el);
+
+      // Anyone who asked for less motion just gets the finished state
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.set(letters, { opacity: 1, yPercent: 0, rotateX: 0 });
+        return;
+      }
+
+      gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .fromTo(
+          letters,
+          { opacity: 0, yPercent: 120, rotateX: -75 },
+          { opacity: 1, yPercent: 0, rotateX: 0, duration: 1.1, stagger: 0.055 }
+        )
+        .fromTo(
+          el,
+          { letterSpacing: "0.16em" },
+          { letterSpacing: "0.04em", duration: 1.4 },
+          0
+        );
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section ref={ref} className="relative h-[100svh] min-h-[700px] overflow-hidden">
@@ -59,30 +100,44 @@ export default function HeroSection() {
         className="relative z-10 h-full flex flex-col justify-between px-6 md:px-14 lg:px-20 pt-8 pb-10 md:pb-14"
       >
         {/* Logo — top left, stacked, large */}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          className="self-start pt-2"
-        >
+        <div className="self-start pt-2">
           <h1
-            className="font-display font-light text-[#F2EDE4] tracking-[0.04em] leading-[0.85]"
+            ref={headlineRef}
+            aria-label="Cabo Rico"
+            className="font-display font-light tracking-[0.04em] leading-[0.85]"
             style={{
               fontFamily: "var(--font-cormorant)",
               fontSize: "clamp(3.2rem, 11vw, 7.5rem)",
+              color: HEADLINE_RED,
+              perspective: "600px",
             }}
           >
-            CABO
-            <br />
-            RICO
+            {["CABO", "RICO"].map((word) => (
+              <span key={word} className="block overflow-hidden">
+                {word.split("").map((letter, i) => (
+                  <span
+                    key={`${word}-${i}`}
+                    aria-hidden="true"
+                    className="hero-letter inline-block will-change-transform"
+                  >
+                    {letter}
+                  </span>
+                ))}
+              </span>
+            ))}
           </h1>
-          <div className="flex items-center gap-2.5 mt-3">
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="flex items-center gap-2.5 mt-3"
+          >
             <div className="w-7 h-px bg-[#C4A45A]" />
             <span className="text-[8.5px] tracking-[0.45em] text-[#C4A45A] uppercase font-medium">
               Los Cabos · México
             </span>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
         {/* Bottom content — minimal, punchy */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
