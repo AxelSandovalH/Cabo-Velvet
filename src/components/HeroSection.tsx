@@ -9,8 +9,8 @@ import { t } from "@/lib/i18n/translations";
 
 const WHATSAPP_NUMBER = "523141222146";
 
-/** Wordmark color. */
-const HEADLINE_RED = "#E0252B";
+/** Wordmark color — the cream the rest of the hero uses. */
+const HEADLINE_COLOR = "#F2EDE4";
 
 /** useLayoutEffect warns during SSR, so fall back to useEffect on the server. */
 const useIsomorphicLayoutEffect =
@@ -108,7 +108,7 @@ export default function HeroSection() {
             style={{
               fontFamily: "var(--font-cormorant)",
               fontSize: "clamp(3.2rem, 11vw, 7.5rem)",
-              color: HEADLINE_RED,
+              color: HEADLINE_COLOR,
               perspective: "600px",
             }}
           >
