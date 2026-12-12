@@ -9,8 +9,9 @@ import { t } from "@/lib/i18n/translations";
 
 const WHATSAPP_NUMBER = "523141222146";
 
-/** Wordmark color — the cream the rest of the hero uses. */
-const HEADLINE_COLOR = "#F2EDE4";
+/** Wordmark text and color. */
+const HEADLINE_WORDS = ["AXEL", "SANDOVAL"];
+const HEADLINE_COLOR = "#34C77B";
 
 /** useLayoutEffect warns during SSR, so fall back to useEffect on the server. */
 const useIsomorphicLayoutEffect =
@@ -103,16 +104,16 @@ export default function HeroSection() {
         <div className="self-start pt-2">
           <h1
             ref={headlineRef}
-            aria-label="Cabo Rico"
+            aria-label={HEADLINE_WORDS.join(" ")}
             className="font-display font-light tracking-[0.04em] leading-[0.85]"
             style={{
               fontFamily: "var(--font-cormorant)",
-              fontSize: "clamp(3.2rem, 11vw, 7.5rem)",
+              fontSize: "clamp(2.4rem, 8vw, 5.5rem)",
               color: HEADLINE_COLOR,
               perspective: "600px",
             }}
           >
-            {["CABO", "RICO"].map((word) => (
+            {HEADLINE_WORDS.map((word) => (
               <span key={word} className="block overflow-hidden">
                 {word.split("").map((letter, i) => (
                   <span
